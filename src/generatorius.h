@@ -4,6 +4,20 @@
 #ifndef GENERATORIUS_H
 #define GENERATORIUS_H
 
-void Generuoti_pabaiga(Pabaiga* pabaigos_jungtis, FILE* isvesties_failas);
+typedef enum {
+	sudetis,
+	atimtis,
+	daugyba,
+	dalyba
+} Operacija;
+
+typedef struct {
+	Operacija operacija;
+	char* tekstas;
+}  Operacijos;
+
+void Generuoti(vektorius* teiginiai, FILE* isvesties_failas);
+long int Gauti_Skaiciu(Tokenas* tokenas);
+double Gauti_Tr_Skaiciu(Tokenas* tokenas);
 
 #endif

@@ -18,12 +18,11 @@ int main(int argc, char* argv[])
 	fclose(fd);
 
 	FILE* isv_fd = fopen(isvesties_failo_loc, "w");
-		
 	//Tokenizuoti
 	Tokenai = Vektorius(sizeof(Tokenas));
 	rezervuoti(Tokenai, 1000);
 	Tokenizuoti(tekstas, failo_dydis);
-	Tokenas* tokenai = Tokenai->reiksmes;
+	// Tokenas* tokenai = Tokenai->reiksmes;
 	// for(int i = 0; i < Tokenai->elementu_sk; i++)
 	// {
 	// 	printf("Tokeno id: %d\n", i);
@@ -32,8 +31,8 @@ int main(int argc, char* argv[])
 	// 	printf("Tokeno reiksmes ilgis: %d\n", tokenai[i].reiksmes_dydis);
 	// }
 	//Parsinti
-	Pabaiga* pradine_jungt = Parsinti(Tokenai);
+	vektorius* teiginiai = Parsinti(Tokenai);
 	//Generuoti
-	Generuoti_pabaiga(pradine_jungt, isv_fd);
+	Generuoti(teiginiai, isv_fd);
 	return 0;
 }

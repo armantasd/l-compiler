@@ -2,6 +2,14 @@
 #ifndef TOKENIZUOTOJAS_H
 #define TOKENIZUOTOJAS_H
 
+#define PTR_I_RAIDE (char*)0xFF
+#define ZEMAS_PREC 0
+#define AUKSTAS_PREC 1
+#define PLIUS NULL
+#define MINUS (char*)1
+#define KART (char*)2
+#define DALYB (char*)3
+
 typedef struct Tokenas Tokenas;
 
 typedef enum {
@@ -9,7 +17,17 @@ typedef enum {
 	semi,
 	skaicius,
 	at_skliaustas,
-	uzd_skliaustas
+	uzd_skliaustas,
+	operatorius,
+	svsk,
+	ilgas_tok,
+	identifikatorius,
+	lygybe,
+	bezenklis_tok,
+	trsk_tok,
+	dvigubas_tok,
+	tr_skaicius,
+	dvigubas_sk
 } TokenuTipas;
 
 struct Tokenas {
@@ -17,6 +35,16 @@ struct Tokenas {
 	char* reiksme;
 	int reiksmes_dydis;
 };
+
+typedef struct {
+	char raide;
+	Tokenas tokenas;
+} Raidinis_tok;
+
+typedef struct {
+	char* raktazodis;
+	Tokenas tokenas;
+} Raktazodis;
 
 extern vektorius* Tokenai;
 
