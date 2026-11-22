@@ -11,6 +11,10 @@ typedef struct {
 } Pabaiga;
 
 typedef enum {
+	baitas,
+	bbaitas,
+	zodis,
+	bzodis,
 	Svsk,
 	bsvsk,
 	ilgas,
@@ -34,7 +38,8 @@ typedef struct {
 
 typedef enum {
 	pabaiga,
-	kintamojo_dek
+	kintamojo_dek,
+	kintamojo_prisk
 } Teiginio_tipas;
 
 typedef struct {

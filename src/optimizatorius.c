@@ -138,6 +138,8 @@ int gauti_stacko_alloc_dydi(vektorius* teiginiai)
 			Kintamasis* kint = teig[i].reiksme;
 			switch(kint->tipas)
 			{
+				case baitas: case bbaitas: dydis += 1; break;
+				case zodis: case bzodis: dydis += 2; break;
 				case Svsk: case bsvsk: case trsk: dydis += 4; break;
 				case ilgas: case bilgas: case dvigubas: dydis += 8; break;
 			}

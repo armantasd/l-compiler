@@ -11,33 +11,46 @@ Kintamojo_tipas Isspresti_kint_nesut(Kintamojo_tipas pirmas, Kintamojo_tipas ant
 Kintamojo_tipas TokenoTipasIKintamojoTipas(TokenuTipas tipas);
 void KonvertuotiTipa(Kintamojo_tipas pirmas, Kintamojo_tipas antras, bool ar_a_reg, FILE* isvesties_failas);
 void Generuoti_priskirima(Kintamasis* kintamasis, FILE* isvesties_failas);
+void Generuoti_kint_prisk(Teiginys* teiginys, FILE* isvesties_failas);
 
 static int stackas = 0;
 static vektorius* kintamieji;
 
-const Operacijos svsk_operacijos[] = {{sudetis, "add eax, ebx\n"}, {atimtis, "sub eax, ebx\n"}, {daugyba, "imul ebx\n"}, {dalyba, "idiv ebx\n"}};
-const Operacijos ilgas_operacijos[] = {{sudetis, "add rax, rbx\n"}, {atimtis, "sub rax, rbx\n"}, {daugyba, "imul rbx\n"}, {dalyba, "idiv rbx\n"}};
-const Operacijos bsvsk_operacijos[] = {{sudetis, "add eax, ebx\n"}, {atimtis, "sub eax, ebx\n"}, {daugyba, "mul ebx\n"}, {dalyba, "div ebx\n"}};
-const Operacijos bilgas_operacijos[] = {{sudetis, "add rax, rbx\n"}, {atimtis, "sub rax, rbx\n"}, {daugyba, "mul rbx\n"}, {dalyba, "div rbx\n"}};
+const Operacijos baitas_operacijos[] = {{sudetis, "add al, bl\n"}, {atimtis, "sub al, bl\n"}, {daugyba, "imul bl\n"}, {dalyba, "cbw\n idiv bl\n"}};
+const Operacijos bbaitas_operacijos[] = {{sudetis, "add al, bl\n"}, {atimtis, "sub al, bl\n"}, {daugyba, "mul bl\n"}, {dalyba, "xor ah, ah\n div bl\n"}};
+const Operacijos zodis_operacijos[] = {{sudetis, "add ax, bx\n"}, {atimtis, "sub ax, bx\n"}, {daugyba, "imul bx\n"}, {dalyba, "cwd\n idiv bx\n"}};
+const Operacijos bzodis_operacijos[] = {{sudetis, "add ax, bx\n"}, {atimtis, "sub ax, bx\n"}, {daugyba, "mul bx\n"}, {dalyba, "xor dx, dx\n div bx\n"}};
+const Operacijos svsk_operacijos[] = {{sudetis, "add eax, ebx\n"}, {atimtis, "sub eax, ebx\n"}, {daugyba, "imul ebx\n"}, {dalyba, "cdq\n idiv ebx\n"}};
+const Operacijos ilgas_operacijos[] = {{sudetis, "add rax, rbx\n"}, {atimtis, "sub rax, rbx\n"}, {daugyba, "imul rbx\n"}, {dalyba, "cqo\n idiv rbx\n"}};
+const Operacijos bsvsk_operacijos[] = {{sudetis, "add eax, ebx\n"}, {atimtis, "sub eax, ebx\n"}, {daugyba, "mul ebx\n"}, {dalyba, "xor edx, edx\n div ebx\n"}};
+const Operacijos bilgas_operacijos[] = {{sudetis, "add rax, rbx\n"}, {atimtis, "sub rax, rbx\n"}, {daugyba, "mul rbx\n"}, {dalyba, "xor rdx, rdx\n div rbx\n"}};
 const Operacijos trsk_operacijos[] = {{sudetis, "addss xmm0, xmm1\n"}, {atimtis, "subss xmm0, xmm1\n"}, {daugyba, "mulss xmm0, xmm1\n"}, {dalyba, "divss xmm0, xmm1\n"}};
 const Operacijos dvigubas_sk_operacijos[] = {{sudetis, "addsd xmm0, xmm1\n"}, {atimtis, "subsd xmm0, xmm1\n"}, {daugyba, "mulsd xmm0, xmm1\n"}, {dalyba, "divsd xmm0, xmm1\n"}};
 
-const char* vertimu_matrica_a[][6] = {
-	{"", "", "movsx rax, eax\n", "movsx rax, eax\n", "cvtsi2ss xmm0, eax\n", "cvtsi2sd xmm0, eax\n"},
-	{"", "", "movzx rax, eax\n", "movzx rax, eax\n", "cvtsi2ss xmm0, eax\n", "cvtsi2sd xmm0, eax\n"},
-	{"", "", "", "", "cvtsi2ss xmm0, rax\n", "cvtsi2sd xmm0, rax\n"},
-	{"", "", "", "", "cvtsi2ss xmm0, rax\n", "cvtsi2sd xmm0, rax\n"},
-	{"cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si rax, xmm0\n", "cvttss2si rax, xmm0\n", "", "cvtss2sd xmm0, xmm0\n"},
-	{"cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si rax, xmm0\n", "cvttsd2si rax, xmm0\n", "cvtsd2ss xmm0, xmm0\n", ""}
+const char* vertimu_matrica_a[][10] = {
+	{"", "", "movsx ax, al\n", "movsx ax, al\n", "movsx eax, al\n", "movsx eax, al\n", "movsx rax, al\n", "movsx rax, al\n", "movsx eax, al\n cvtsi2ss xmm0, eax\n", "movsx rax, al\n cvtsi2sd xmm0, rax\n"},
+	{"", "", "movzx ax, al\n", "movzx ax, al\n", "movzx eax, al\n", "movzx eax, al\n", "movzx rax, al\n", "movzx rax, al\n", "movzx eax, al\n cvtsi2ss xmm0, eax\n", "movzx rax, al\n cvtsi2sd xmm0, rax\n"},
+	{"", "", "", "", "movsx eax, ax\n", "movsx eax, ax\n", "movsx rax, ax\n", "movsx rax, ax\n", "movsx eax, ax\n cvtsi2ss xmm0, eax\n", "movsx rax, ax\n cvtsi2sd xmm0, rax\n"},
+	{"", "", "", "", "movzx eax, ax\n", "movzx eax, ax\n", "movzx rax, ax\n", "movzx rax, ax\n", "movzx eax, ax\n cvtsi2ss xmm0, eax\n", "movzx rax, ax\n cvtsi2sd xmm0, rax\n"},
+	{"", "", "", "", "", "", "movsx rax, eax\n", "movsx rax, eax\n", "cvtsi2ss xmm0, eax\n", "cvtsi2sd xmm0, eax\n"},
+	{"", "", "", "", "", "", "movzx rax, eax\n", "movzx rax, eax\n", "cvtsi2ss xmm0, eax\n", "cvtsi2sd xmm0, eax\n"},
+	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm0, rax\n", "cvtsi2sd xmm0, rax\n"},
+	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm0, rax\n", "cvtsi2sd xmm0, rax\n"},
+	{"cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si rax, xmm0\n", "cvttss2si rax, xmm0\n", "", "cvtss2sd xmm0, xmm0\n"},
+	{"cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si rax, xmm0\n", "cvttsd2si rax, xmm0\n", "cvtsd2ss xmm0, xmm0\n", ""}
 };
 
-const char* vertimu_matrica_b[][6] = {
-	{"", "", "movsx rbx, ebx\n", "movsx rbx, ebx\n", "cvtsi2ss xmm1, ebx\n", "cvtsi2sd xmm1, ebx\n"},
-	{"", "", "movzx rbx, ebx\n", "movzx rbx, ebx\n", "cvtsi2ss xmm1, ebx\n", "cvtsi2sd xmm1, ebx\n"},
-	{"", "", "", "", "cvtsi2ss xmm1, rbx\n", "cvtsi2sd xmm1, rbx\n"},
-	{"", "", "", "", "cvtsi2ss xmm1, rbx\n", "cvtsi2sd xmm1, rbx\n"},
-	{"cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si rbx, xmm1\n", "cvttss2si rbx, xmm1\n", "", "cvtss2sd xmm1, xmm1\n"},
-	{"cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si rbx, xmm1\n", "cvttsd2si rbx, xmm1\n", "cvtsd2ss xmm1, xmm1\n", ""}
+const char* vertimu_matrica_b[][10] = {
+	{"", "", "movsx bx, bl\n", "movsx bx, bl\n", "movsx ebx, bl\n", "movsx ebx, bl\n", "movsx rbx, bl\n", "movsx rbx, bl\n", "movsx ebx, bl\n cvtsi2ss xmm1, ebx\n", "movsx rbx, bl\n cvtsi2sd xmm1, rbx\n"},
+	{"", "", "movzx bx, bl\n", "movzx bx, bl\n", "movzx ebx, bl\n", "movzx ebx, bl\n", "movzx rbx, bl\n", "movzx rbx, bl\n", "movzx ebx, bl\n cvtsi2ss xmm1, ebx\n", "movzx rbx, bl\n cvtsi2sd xmm1, rbx\n"},
+	{"", "", "", "", "movsx ebx, bx\n", "movsx ebx, bx\n", "movsx rbx, bx\n", "movsx rbx, bx\n", "movsx ebx, bx\n cvtsi2ss xmm1, ebx\n", "movsx rbx, bx\n cvtsi2sd xmm1, rbx\n"},
+	{"", "", "", "", "movzx ebx, bx\n", "movzx ebx, bx\n", "movzx rbx, bx\n", "movzx rbx, bx\n", "movzx ebx, bx\n cvtsi2ss xmm1, ebx\n", "movzx rbx, bx\n cvtsi2sd xmm1, rbx\n"},
+	{"", "", "", "", "", "", "movsx rbx, ebx\n", "movsx rbx, ebx\n", "cvtsi2ss xmm1, ebx\n", "cvtsi2sd xmm1, ebx\n"},
+	{"", "", "", "", "", "", "movzx rbx, ebx\n", "movzx rbx, ebx\n", "cvtsi2ss xmm1, ebx\n", "cvtsi2sd xmm1, ebx\n"},
+	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm1, rbx\n", "cvtsi2sd xmm1, rbx\n"},
+	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm1, rbx\n", "cvtsi2sd xmm1, rbx\n"},
+	{"cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si rbx, xmm1\n", "cvttss2si rbx, xmm1\n", "", "cvtss2sd xmm1, xmm1\n"},
+	{"cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si rbx, xmm1\n", "cvttsd2si rbx, xmm1\n", "cvtsd2ss xmm1, xmm1\n", ""}
 };
 
 void Generuoti(vektorius* teiginiai, FILE* isvesties_failas)
@@ -63,6 +76,9 @@ void Generuoti(vektorius* teiginiai, FILE* isvesties_failas)
 		{
 			Generuoti_kintamaji(teig + i, isvesties_failas);
 		}
+		else if(teig[i].tipas == kintamojo_prisk){
+			Generuoti_kint_prisk(teig + i, isvesties_failas);
+		}
 	}
 }
 
@@ -80,6 +96,8 @@ void Generuoti_kintamaji(Teiginys* teiginys, FILE* isvesties_failas)
 	Kintamasis* kintamasis = teiginys->reiksme;
 	int dydis = 0;
 	switch(kintamasis->tipas){
+	case baitas: case bbaitas: dydis = 1; break;
+	case zodis: case bzodis: dydis = 2; break;
 	case Svsk: case bsvsk: case trsk: dydis = 4; break;
 	case ilgas: case bilgas: case dvigubas: dydis = 8; break;}
 	kintamasis->pos = stackas;
@@ -90,7 +108,18 @@ void Generuoti_kintamaji(Teiginys* teiginys, FILE* isvesties_failas)
 	}
 	push_back(kintamieji, &kintamasis);
 }
-
+void Generuoti_kint_prisk(Teiginys* teiginys, FILE* isvesties_failas){
+	Kintamasis* kintamasis = teiginys->reiksme;
+	Kintamasis** kintamuju_ptr = kintamieji->reiksmes;
+	for(int i = 0; i < kintamieji->elementu_sk; i++){
+		Tokenas* identas = kintamuju_ptr[i]->identas;
+		if(identas->reiksmes_dydis == kintamasis->identas->reiksmes_dydis && strncmp(identas->reiksme, kintamasis->identas->reiksme, identas->reiksmes_dydis) == 0){
+			kintamasis->pos = kintamuju_ptr[i]->pos;
+			kintamasis->tipas = kintamuju_ptr[i]->tipas;
+			Generuoti_priskirima(kintamasis, isvesties_failas);
+		}
+	}
+}
 long int Gauti_Skaiciu(Tokenas* tokenas)
 {
 	if(tokenas->tipas != skaicius){
@@ -150,10 +179,12 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 			Tokenas* identas = kintamuju_ptr[i]->identas;
 			if(identas->reiksmes_dydis == reiskinys->reiksme->reiksmes_dydis && strncmp(identas->reiksme, reiskinys->reiksme->reiksme, identas->reiksmes_dydis) == 0){
 				switch(kintamuju_ptr[i]->tipas){
-					case Svsk: case bsvsk: fprintf(isvesties_failas, "movzx rax, DWORD [rbp - %d]\n", kintamuju_ptr[i]->pos); break;
-					case ilgas: case bilgas: fprintf(isvesties_failas, "mov rax, QWORD[rbp - %d]\n", kintamuju_ptr[i]->pos); break;
-					case trsk: fprintf(isvesties_failas, "movss xmm0, DWORD[rbp - %d]\n", kintamuju_ptr[i]->pos); break;
-					case dvigubas: fprintf(isvesties_failas, "movsd xmm0, DWORD[rbp - %d]\n", kintamuju_ptr[i]->pos); break;
+					case baitas: case bbaitas: fprintf(isvesties_failas, "mov al, BYTE [rbp - %d]\n", kintamuju_ptr[i]->pos); break;
+					case zodis: case bzodis: fprintf(isvesties_failas, "mov ax, WORD [rbp - %d]\n", kintamuju_ptr[i]->pos + 1); break;
+					case Svsk: case bsvsk: fprintf(isvesties_failas, "mov eax, DWORD [rbp - %d]\n", kintamuju_ptr[i]->pos + 3); break;
+					case ilgas: case bilgas: fprintf(isvesties_failas, "mov rax, QWORD[rbp - %d]\n", kintamuju_ptr[i]->pos + 7); break;
+					case trsk: fprintf(isvesties_failas, "movss xmm0, DWORD[rbp - %d]\n", kintamuju_ptr[i]->pos + 3); break;
+					case dvigubas: fprintf(isvesties_failas, "movsd xmm0, QWORD[rbp - %d]\n", kintamuju_ptr[i]->pos + 7); break;
 				}
 				return kintamuju_ptr[i]->tipas;
 			}
@@ -189,10 +220,12 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 				Tokenas* identas = kintamuju_ptr[i]->identas;
 				if(identas->reiksmes_dydis == antras_reisk->reiksme->reiksmes_dydis && strncmp(identas->reiksme, antras_reisk->reiksme->reiksme, identas->reiksmes_dydis) == 0){
 					switch(kintamuju_ptr[i]->tipas){
-						case Svsk: case bsvsk: fprintf(isvesties_failas, "movzx rbx, DWORD [rbp - %d]\n", kintamuju_ptr[i]->pos); break;
-						case ilgas: case bilgas: fprintf(isvesties_failas, "mov rbx, QWORD[rbp - %d]\n", kintamuju_ptr[i]->pos); break;
-						case trsk: fprintf(isvesties_failas, "movss xmm1, DWORD[rbp - %d]\n", kintamuju_ptr[i]->pos); break;
-						case dvigubas: fprintf(isvesties_failas, "movsd xmm1, DWORD[rbp - %d]\n", kintamuju_ptr[i]->pos); break;
+						case baitas: case bbaitas: fprintf(isvesties_failas, "mov bl, BYTE [rbp - %d]\n", kintamuju_ptr[i]->pos); break;
+						case zodis: case bzodis: fprintf(isvesties_failas, "mov bx, WORD [rbp - %d]\n", kintamuju_ptr[i]->pos + 1); break;
+						case Svsk: case bsvsk: fprintf(isvesties_failas, "mov ebx, DWORD [rbp - %d]\n", kintamuju_ptr[i]->pos + 3); break;
+						case ilgas: case bilgas: fprintf(isvesties_failas, "mov rbx, QWORD[rbp - %d]\n", kintamuju_ptr[i]->pos + 7); break;
+						case trsk: fprintf(isvesties_failas, "movss xmm1, DWORD[rbp - %d]\n", kintamuju_ptr[i]->pos + 3); break;
+						case dvigubas: fprintf(isvesties_failas, "movsd xmm1, QWORD[rbp - %d]\n", kintamuju_ptr[i]->pos + 7); break;
 					}
 					antro_reisk_tipas = kintamuju_ptr[i]->tipas;
 				}
@@ -207,7 +240,12 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 		case bilgas:fprintf(isvesties_failas, bilgas_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
 		case trsk:fprintf(isvesties_failas, trsk_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
 		case dvigubas:fprintf(isvesties_failas, trsk_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
+		case baitas:fprintf(isvesties_failas, baitas_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
+		case bbaitas:fprintf(isvesties_failas, bbaitas_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
+		case zodis:fprintf(isvesties_failas, zodis_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
+		case bzodis:fprintf(isvesties_failas, bzodis_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
 	}
+	return reiskinio_tipas;
 }
 
 Kintamojo_tipas Isspresti_kint_nesut(Kintamojo_tipas pirmas, Kintamojo_tipas antras, FILE* isvesties_failas) {
@@ -223,32 +261,46 @@ void Generuoti_priskirima(Kintamasis* kintamasis, FILE* isvesties_failas){
 	Kintamojo_tipas reisk_tipas;
 	if(tipas == skaicius || tipas == tr_skaicius || tipas == dvigubas_sk){
 		switch(kint_tipas){
+			case baitas:
+			case bbaitas:{
+				uint8_t reiks;
+				if(kintamasis->reiksme->reiksme->tipas == skaicius){reiks = (uint8_t)Gauti_Skaiciu(kintamasis->reiksme->reiksme);}
+				else {reiks = (int)Gauti_Tr_Skaiciu(kintamasis->reiksme->reiksme);}
+				fprintf(isvesties_failas, "mov BYTE[rbp - %d], %d\n", kintamasis->pos, (int)reiks);
+				break;}
+			case zodis:
+			case bzodis:{
+				uint16_t reiks;
+				if(kintamasis->reiksme->reiksme->tipas == skaicius){reiks = (unsigned char)Gauti_Skaiciu(kintamasis->reiksme->reiksme);}
+				else {reiks = (int)Gauti_Tr_Skaiciu(kintamasis->reiksme->reiksme);}
+				fprintf(isvesties_failas, "mov WORD[rbp - %d], %d\n", kintamasis->pos + 1, (int)reiks);
+				break;}
 			case Svsk:
 			case bsvsk:{
 				int reiks;
 				if(kintamasis->reiksme->reiksme->tipas == skaicius){reiks = Gauti_Skaiciu(kintamasis->reiksme->reiksme);}
 				else {reiks = (int)Gauti_Tr_Skaiciu(kintamasis->reiksme->reiksme);}
-				fprintf(isvesties_failas, "mov DWORD[rbp - %d], %d\n", kintamasis->pos, reiks);
+				fprintf(isvesties_failas, "mov DWORD[rbp - %d], %d\n", kintamasis->pos + 3, reiks);
 				break;}
 			case ilgas:
 			case bilgas:{
 				long reiks;
 				if(kintamasis->reiksme->reiksme->tipas == skaicius){reiks = Gauti_Skaiciu(kintamasis->reiksme->reiksme);}
 				else {reiks = (long)Gauti_Tr_Skaiciu(kintamasis->reiksme->reiksme);}
-				fprintf(isvesties_failas, "mov DWORD[rbp - %d], %ld\n", kintamasis->pos, reiks);
+				fprintf(isvesties_failas, "mov QWORD[rbp - %d], %ld\n", kintamasis->pos + 7, reiks);
 				break;}
 			case trsk:{
 				float reiks;
 				if(kintamasis->reiksme->reiksme->tipas == skaicius){reiks = (float)Gauti_Skaiciu(kintamasis->reiksme->reiksme);}
 				else {reiks = (float)Gauti_Tr_Skaiciu(kintamasis->reiksme->reiksme);}
-				fprintf(isvesties_failas, "mov DWORD[rbp - %d], %d\n", kintamasis->pos, *((int*)&reiks));
+				fprintf(isvesties_failas, "mov DWORD[rbp - %d], %d\n", kintamasis->pos + 3, *((int*)&reiks));
 				break;
 			}
 			case dvigubas: {
 				double reiks;
 				if(kintamasis->reiksme->reiksme->tipas == skaicius){reiks = (double)Gauti_Skaiciu(kintamasis->reiksme->reiksme);}
 				else {reiks = Gauti_Tr_Skaiciu(kintamasis->reiksme->reiksme);}
-				fprintf(isvesties_failas, "mov QWORD[rbp - %d], %ld\n", kintamasis->pos, *((long*)&reiks));
+				fprintf(isvesties_failas, "mov QWORD[rbp - %d], %ld\n", kintamasis->pos + 7, *((long*)&reiks));
 				break;
 			}
 		}
@@ -257,16 +309,24 @@ void Generuoti_priskirima(Kintamasis* kintamasis, FILE* isvesties_failas){
 		reisk_tipas = Generuoti_reiskini(kintamasis->reiksme, isvesties_failas);
 		KonvertuotiTipa(reisk_tipas, kint_tipas, true, isvesties_failas);
 		switch(kint_tipas){
+			case baitas:
+			case bbaitas:
+				fprintf(isvesties_failas, "mov BYTE [rbp - %d], al\n", kintamasis->pos);
+				break;
+			case zodis:
+			case bzodis:
+				fprintf(isvesties_failas, "mov WORD [rbp - %d], ax\n", kintamasis->pos + 1);
+				break;
 			case Svsk:
 			case bsvsk:
-				fprintf(isvesties_failas, "mov DWORD [rbp - %d], eax\n", kintamasis->pos);
+				fprintf(isvesties_failas, "mov DWORD [rbp - %d], eax\n", kintamasis->pos + 3);
 				break;
 			case ilgas:
 			case bilgas:
-				fprintf(isvesties_failas, "mov QWORD [rbp - %d], eax\n", kintamasis->pos);
+				fprintf(isvesties_failas, "mov QWORD [rbp - %d], eax\n", kintamasis->pos + 7);
 				break;
-			case trsk: fprintf(isvesties_failas, "movss DWORD [rbp - %d], xmm0\n", kintamasis->pos); break;
-			case dvigubas: fprintf(isvesties_failas, "movsd QWORD [rbp - %d], xmm0\n", kintamasis->pos); break;
+			case trsk: fprintf(isvesties_failas, "movss DWORD [rbp - %d], xmm0\n", kintamasis->pos + 3); break;
+			case dvigubas: fprintf(isvesties_failas, "movsd QWORD [rbp - %d], xmm0\n", kintamasis->pos + 7); break;
 		}
 	}
 }

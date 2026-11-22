@@ -24,7 +24,9 @@ const Raktazodis raktazodziai[] = {
 	{"ilgas", {ilgas_tok, NULL, 5}},
 	{"bezenklis", {bezenklis_tok, NULL, 9}},
 	{"trsk", {trsk_tok, NULL, 4}},
-	{"dvigubas", {dvigubas_tok, NULL, 8}}
+	{"dvigubas", {dvigubas_tok, NULL, 8}},
+	{"baitas", {baitas_tok, NULL, 6}},
+	{"zodis", {zodis_tok, NULL, 5}}
 };
 
 vektorius* Tokenai;

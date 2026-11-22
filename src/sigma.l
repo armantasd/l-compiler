@@ -1,4 +1,4 @@
-trsk a = 1.0f;
-trsk b = 2.5f;
-trsk c = a + b;
-pabaiga 1;
+baitas a = 5;
+bezenklis zodis b = 67;
+a = a + b;
+pabaiga a + b;
