@@ -1,5 +1,6 @@
 #include"generatorius.h"
 #include"optimizatorius.h"
+#include"genkonst.h"
 #include<stdlib.h>
 #include<string.h>
 #include<stdint.h>
@@ -15,43 +16,6 @@ void Generuoti_kint_prisk(Teiginys* teiginys, FILE* isvesties_failas);
 
 static int stackas = 0;
 static vektorius* kintamieji;
-
-const Operacijos baitas_operacijos[] = {{sudetis, "add al, bl\n"}, {atimtis, "sub al, bl\n"}, {daugyba, "imul bl\n"}, {dalyba, "cbw\n idiv bl\n"}};
-const Operacijos bbaitas_operacijos[] = {{sudetis, "add al, bl\n"}, {atimtis, "sub al, bl\n"}, {daugyba, "mul bl\n"}, {dalyba, "xor ah, ah\n div bl\n"}};
-const Operacijos zodis_operacijos[] = {{sudetis, "add ax, bx\n"}, {atimtis, "sub ax, bx\n"}, {daugyba, "imul bx\n"}, {dalyba, "cwd\n idiv bx\n"}};
-const Operacijos bzodis_operacijos[] = {{sudetis, "add ax, bx\n"}, {atimtis, "sub ax, bx\n"}, {daugyba, "mul bx\n"}, {dalyba, "xor dx, dx\n div bx\n"}};
-const Operacijos svsk_operacijos[] = {{sudetis, "add eax, ebx\n"}, {atimtis, "sub eax, ebx\n"}, {daugyba, "imul ebx\n"}, {dalyba, "cdq\n idiv ebx\n"}};
-const Operacijos ilgas_operacijos[] = {{sudetis, "add rax, rbx\n"}, {atimtis, "sub rax, rbx\n"}, {daugyba, "imul rbx\n"}, {dalyba, "cqo\n idiv rbx\n"}};
-const Operacijos bsvsk_operacijos[] = {{sudetis, "add eax, ebx\n"}, {atimtis, "sub eax, ebx\n"}, {daugyba, "mul ebx\n"}, {dalyba, "xor edx, edx\n div ebx\n"}};
-const Operacijos bilgas_operacijos[] = {{sudetis, "add rax, rbx\n"}, {atimtis, "sub rax, rbx\n"}, {daugyba, "mul rbx\n"}, {dalyba, "xor rdx, rdx\n div rbx\n"}};
-const Operacijos trsk_operacijos[] = {{sudetis, "addss xmm0, xmm1\n"}, {atimtis, "subss xmm0, xmm1\n"}, {daugyba, "mulss xmm0, xmm1\n"}, {dalyba, "divss xmm0, xmm1\n"}};
-const Operacijos dvigubas_sk_operacijos[] = {{sudetis, "addsd xmm0, xmm1\n"}, {atimtis, "subsd xmm0, xmm1\n"}, {daugyba, "mulsd xmm0, xmm1\n"}, {dalyba, "divsd xmm0, xmm1\n"}};
-
-const char* vertimu_matrica_a[][10] = {
-	{"", "", "movsx ax, al\n", "movsx ax, al\n", "movsx eax, al\n", "movsx eax, al\n", "movsx rax, al\n", "movsx rax, al\n", "movsx eax, al\n cvtsi2ss xmm0, eax\n", "movsx rax, al\n cvtsi2sd xmm0, rax\n"},
-	{"", "", "movzx ax, al\n", "movzx ax, al\n", "movzx eax, al\n", "movzx eax, al\n", "movzx rax, al\n", "movzx rax, al\n", "movzx eax, al\n cvtsi2ss xmm0, eax\n", "movzx rax, al\n cvtsi2sd xmm0, rax\n"},
-	{"", "", "", "", "movsx eax, ax\n", "movsx eax, ax\n", "movsx rax, ax\n", "movsx rax, ax\n", "movsx eax, ax\n cvtsi2ss xmm0, eax\n", "movsx rax, ax\n cvtsi2sd xmm0, rax\n"},
-	{"", "", "", "", "movzx eax, ax\n", "movzx eax, ax\n", "movzx rax, ax\n", "movzx rax, ax\n", "movzx eax, ax\n cvtsi2ss xmm0, eax\n", "movzx rax, ax\n cvtsi2sd xmm0, rax\n"},
-	{"", "", "", "", "", "", "movsx rax, eax\n", "movsx rax, eax\n", "cvtsi2ss xmm0, eax\n", "cvtsi2sd xmm0, eax\n"},
-	{"", "", "", "", "", "", "movzx rax, eax\n", "movzx rax, eax\n", "cvtsi2ss xmm0, eax\n", "cvtsi2sd xmm0, eax\n"},
-	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm0, rax\n", "cvtsi2sd xmm0, rax\n"},
-	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm0, rax\n", "cvtsi2sd xmm0, rax\n"},
-	{"cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si eax, xmm0\n", "cvttss2si rax, xmm0\n", "cvttss2si rax, xmm0\n", "", "cvtss2sd xmm0, xmm0\n"},
-	{"cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si eax, xmm0\n", "cvttsd2si rax, xmm0\n", "cvttsd2si rax, xmm0\n", "cvtsd2ss xmm0, xmm0\n", ""}
-};
-
-const char* vertimu_matrica_b[][10] = {
-	{"", "", "movsx bx, bl\n", "movsx bx, bl\n", "movsx ebx, bl\n", "movsx ebx, bl\n", "movsx rbx, bl\n", "movsx rbx, bl\n", "movsx ebx, bl\n cvtsi2ss xmm1, ebx\n", "movsx rbx, bl\n cvtsi2sd xmm1, rbx\n"},
-	{"", "", "movzx bx, bl\n", "movzx bx, bl\n", "movzx ebx, bl\n", "movzx ebx, bl\n", "movzx rbx, bl\n", "movzx rbx, bl\n", "movzx ebx, bl\n cvtsi2ss xmm1, ebx\n", "movzx rbx, bl\n cvtsi2sd xmm1, rbx\n"},
-	{"", "", "", "", "movsx ebx, bx\n", "movsx ebx, bx\n", "movsx rbx, bx\n", "movsx rbx, bx\n", "movsx ebx, bx\n cvtsi2ss xmm1, ebx\n", "movsx rbx, bx\n cvtsi2sd xmm1, rbx\n"},
-	{"", "", "", "", "movzx ebx, bx\n", "movzx ebx, bx\n", "movzx rbx, bx\n", "movzx rbx, bx\n", "movzx ebx, bx\n cvtsi2ss xmm1, ebx\n", "movzx rbx, bx\n cvtsi2sd xmm1, rbx\n"},
-	{"", "", "", "", "", "", "movsx rbx, ebx\n", "movsx rbx, ebx\n", "cvtsi2ss xmm1, ebx\n", "cvtsi2sd xmm1, ebx\n"},
-	{"", "", "", "", "", "", "movzx rbx, ebx\n", "movzx rbx, ebx\n", "cvtsi2ss xmm1, ebx\n", "cvtsi2sd xmm1, ebx\n"},
-	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm1, rbx\n", "cvtsi2sd xmm1, rbx\n"},
-	{"", "", "", "", "", "", "", "", "cvtsi2ss xmm1, rbx\n", "cvtsi2sd xmm1, rbx\n"},
-	{"cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si ebx, xmm1\n", "cvttss2si rbx, xmm1\n", "cvttss2si rbx, xmm1\n", "", "cvtss2sd xmm1, xmm1\n"},
-	{"cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si ebx, xmm1\n", "cvttsd2si rbx, xmm1\n", "cvttsd2si rbx, xmm1\n", "cvtsd2ss xmm1, xmm1\n", ""}
-};
 
 void Generuoti(vektorius* teiginiai, FILE* isvesties_failas)
 {
@@ -170,7 +134,7 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 	else if(reisk_tipas == dvigubas_sk){
 		double trskaic = Gauti_Tr_Skaiciu(reiskinys->reiksme);
 		fprintf(isvesties_failas, "mov rax, %ld\n", *((long*)&trskaic));
-		fprintf(isvesties_failas, "movd xmm0, rax\n");
+		fprintf(isvesties_failas, "movq xmm0, rax\n");
 		return dvigubas;
 	}
 	else if(reisk_tipas == identifikatorius){
@@ -190,15 +154,21 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 			}
 		}
 	}
+	else if(reisk_tipas == at_skliaustas){
+		Kintamojo_tipas konv_tipas = reiskinys->reiksme->reiksmes_dydis;
+		Kintamojo_tipas gautas_tipas = Generuoti_reiskini(reiskinys->pirmas_reisk, isvesties_failas);
+		KonvertuotiTipa(gautas_tipas, konv_tipas, true, isvesties_failas);
+		return konv_tipas;
+	}
 	Kintamojo_tipas pirmo_reisk_tipas;
 	Kintamojo_tipas antro_reisk_tipas;
 	TokenuTipas antro_tok_tipas = reiskinys->antras_reisk->reiksme->tipas;
 	pirmo_reisk_tipas = Generuoti_reiskini(reiskinys->pirmas_reisk, isvesties_failas);
 	if(antro_tok_tipas != skaicius && antro_tok_tipas != tr_skaicius && antro_tok_tipas != dvigubas_sk && antro_tok_tipas != identifikatorius){
-		fprintf(isvesties_failas, "push rax\n");
+		fprintf(isvesties_failas, "push rax\nmovq rax, xmm0\npush rax\n");
 		antro_reisk_tipas = Generuoti_reiskini(reiskinys->antras_reisk, isvesties_failas);
-		fprintf(isvesties_failas, "mov rbx, rax\n");
-		fprintf(isvesties_failas, "pop rax\n");
+		fprintf(isvesties_failas, "mov rbx, rax\nmovq xmm1, xmm0\n");
+		fprintf(isvesties_failas, "pop rax\nmovq xmm0, rax\npop rax\n");
 	}
 	else {
 		Reiskinys* antras_reisk = reiskinys->antras_reisk;
@@ -207,11 +177,15 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 			antro_reisk_tipas = ilgas;
 		}
 		else if(antro_tok_tipas == tr_skaicius){
-			fprintf(isvesties_failas, "movss xmm1, %f\n", Gauti_Tr_Skaiciu(antras_reisk->reiksme));
+			float trskaic = Gauti_Tr_Skaiciu(reiskinys->antras_reisk->reiksme);
+			fprintf(isvesties_failas, "mov ebx, %d\n", *((int*)&trskaic));
+			fprintf(isvesties_failas, "movd xmm1, ebx\n");
 			antro_reisk_tipas = trsk;
 		}
 		else if(antro_tok_tipas == dvigubas_sk){
-			fprintf(isvesties_failas, "movsd xmm1, %lf\n", Gauti_Tr_Skaiciu(antras_reisk->reiksme));
+			double trskaic = Gauti_Tr_Skaiciu(reiskinys->antras_reisk->reiksme);
+			fprintf(isvesties_failas, "mov rbx, %ld\n", *((long*)&trskaic));
+			fprintf(isvesties_failas, "movq xmm1, rbx\n");
 			antro_reisk_tipas = dvigubas;
 		}
 		else if(antro_tok_tipas == identifikatorius){
@@ -233,18 +207,12 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 		}
 	}
 	Kintamojo_tipas reiskinio_tipas = Isspresti_kint_nesut(pirmo_reisk_tipas, antro_reisk_tipas, isvesties_failas);
-	switch(reiskinio_tipas){
-		case Svsk:fprintf(isvesties_failas, svsk_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case ilgas:fprintf(isvesties_failas, ilgas_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case bsvsk:fprintf(isvesties_failas, bsvsk_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case bilgas:fprintf(isvesties_failas, bilgas_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case trsk:fprintf(isvesties_failas, trsk_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case dvigubas:fprintf(isvesties_failas, trsk_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case baitas:fprintf(isvesties_failas, baitas_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case bbaitas:fprintf(isvesties_failas, bbaitas_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case zodis:fprintf(isvesties_failas, zodis_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
-		case bzodis:fprintf(isvesties_failas, bzodis_operacijos[(int)reiskinys->reiksme->reiksme].tekstas);break;
+	const char* operacija = Operaciju_matrica[reiskinio_tipas][(int)reiskinys->reiksme->reiksme];
+	if(*operacija == '\0'){
+		printf("Klaida: negalima operacija %d su tipu %d", reiskinio_tipas, (int)reiskinys->reiksme->reiksme);
+		exit(-1);
 	}
+	fprintf(isvesties_failas, operacija);
 	return reiskinio_tipas;
 }
 
@@ -255,7 +223,7 @@ Kintamojo_tipas Isspresti_kint_nesut(Kintamojo_tipas pirmas, Kintamojo_tipas ant
 }
 
 void Generuoti_priskirima(Kintamasis* kintamasis, FILE* isvesties_failas){
-	optimizuoti_reiskini(kintamasis->reiksme);
+	//optimizuoti_reiskini(kintamasis->reiksme);
 	TokenuTipas tipas = kintamasis->reiksme->reiksme->tipas;
 	Kintamojo_tipas kint_tipas = kintamasis->tipas;
 	Kintamojo_tipas reisk_tipas;

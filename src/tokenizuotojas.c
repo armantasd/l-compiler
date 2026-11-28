@@ -15,6 +15,7 @@ const Raidinis_tok Raidiniai_tokenai[] = {
 	{'-', {operatorius, MINUS, 0}},
 	{'*', {operatorius, KART, 1}},
 	{'/', {operatorius, DALYB, 1}},
+	{'%', {operatorius, MOD, 1}},
 	{'=', {lygybe, NULL, 0}}
 };
 

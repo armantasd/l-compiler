@@ -9,6 +9,7 @@
 #define MINUS (char*)1
 #define KART (char*)2
 #define DALYB (char*)3
+#define MOD (char*)4
 
 typedef struct Tokenas Tokenas;
 

@@ -1,4 +1,3 @@
-baitas a = 5;
-bezenklis zodis b = 67;
-a = a + b;
-pabaiga a + b;
+svsk a = 5;
+trsk b = 5.0f * ((trsk)a - 2.0f);
+pabaiga 1;

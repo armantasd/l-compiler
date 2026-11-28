@@ -19,20 +19,18 @@ bool ar_optim(TokenuTipas tipas){
 void optimizuoti_reiskini(Reiskinys* reiskinys)
 {
 	TokenuTipas reiskinio_tipas = reiskinys->reiksme->tipas;
-	if(ar_nereisk(reiskinio_tipas))
-	{
+	if(ar_nereisk(reiskinio_tipas)){
 		return;
 	}
 	TokenuTipas pirmo_tipas = reiskinys->pirmas_reisk->reiksme->tipas; 
 	TokenuTipas antro_tipas = reiskinys->antras_reisk->reiksme->tipas;
-	if(!ar_nereisk(pirmo_tipas))
-	{
+	if(!ar_nereisk(pirmo_tipas)){
 		optimizuoti_reiskini(reiskinys->pirmas_reisk);
 	}
-	if(!ar_nereisk(antro_tipas))
-	{
+	if(!ar_nereisk(antro_tipas)){
 		optimizuoti_reiskini(reiskinys->antras_reisk);
 	}
+	pirmo_tipas = reiskinys->pirmas_reisk->reiksme->tipas;
 	if(ar_optim(pirmo_tipas) && ar_optim(antro_tipas))
 	{
 		char* rezultatas = 0;
