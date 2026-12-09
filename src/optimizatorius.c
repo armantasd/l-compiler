@@ -22,11 +22,14 @@ void optimizuoti_reiskini(Reiskinys* reiskinys)
 	if(ar_nereisk(reiskinio_tipas)){
 		return;
 	}
-	TokenuTipas pirmo_tipas = reiskinys->pirmas_reisk->reiksme->tipas; 
-	TokenuTipas antro_tipas = reiskinys->antras_reisk->reiksme->tipas;
+	TokenuTipas pirmo_tipas = reiskinys->pirmas_reisk->reiksme->tipas;
 	if(!ar_nereisk(pirmo_tipas)){
 		optimizuoti_reiskini(reiskinys->pirmas_reisk);
 	}
+	if((int)reiskinys->reiksme->reiksme == (char*)14 || (int)reiskinys->reiksme->reiksme == (char*)11){
+		return;
+	}
+	TokenuTipas antro_tipas = reiskinys->antras_reisk->reiksme->tipas;
 	if(!ar_nereisk(antro_tipas)){
 		optimizuoti_reiskini(reiskinys->antras_reisk);
 	}

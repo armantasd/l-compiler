@@ -50,7 +50,14 @@ Reiskinys* Parsinti_reiskini(Tokenas* tokenai, int dydis, int praeitas_op)
 			if(Pazvelgti_tok(tokenai, dydis)->tipas == semi){return pirmas_reisk;};
 			break;
 		case operatorius:
-			if(pirmas_tok->reiksme != (char*)1){printf("Klaida: buvo tikimasi reiškinio\n");exit(-1);}
+			if(pirmas_tok->reiksme == (char*)15 || pirmas_tok->reiksme == (char*)11){
+				pirmas_reisk = malloc(sizeof(Reiskinys));
+				pirmas_reisk->reiksme = pirmas_tok;
+				pirmas_reisk->pirmas_reisk = Parsinti_reiskini(tokenai, dydis, AUKSCIAUS_PREC);
+				pirmas_reisk->antras_reisk = NULL;
+				break;
+			}
+			else if(pirmas_tok->reiksme != (char*)1){printf("Klaida: buvo tikimasi reiškinio\n");exit(-1);}
 			pirmas_reisk = malloc(sizeof(Reiskinys));
 			Tokenas* neigimas = malloc(sizeof(Tokenas));
 			Tokenas* minus_vienas = malloc(sizeof(Tokenas));

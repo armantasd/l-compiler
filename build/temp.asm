@@ -2,26 +2,31 @@ section .text
 global _start
 _start: 
 mov rbp, rsp
-sub rsp, 8
-mov DWORD[rbp - 3], 5
-mov eax, 1084227584
-movd xmm0, eax
+sub rsp, 9
+mov DWORD[rbp - 3], 1084227584
+mov DWORD[rbp - 7], 1086324736
+movss xmm0, DWORD[rbp - 3]
+mov rbx, 5
+cvtsi2ss xmm1, rbx
+comiss xmm0, xmm1
+sete al
 push rax
 movq rax, xmm0
 push rax
-mov eax, DWORD [rbp - 3]
-cvtsi2ss xmm0, eax
-mov ebx, 1073741824
-movd xmm1, ebx
-subss xmm0, xmm1
+movss xmm0, DWORD[rbp - 7]
+mov rbx, 5
+cvtsi2ss xmm1, rbx
+comiss xmm0, xmm1
+sete al
 mov rbx, rax
 movq xmm1, xmm0
 pop rax
 movq xmm0, rax
 pop rax
-mulss xmm0, xmm1
-movss DWORD [rbp - 7], xmm0
-mov rax, 1
+or al, bl
+xor al, 1
+mov BYTE [rbp - 8], al
+mov al, BYTE [rbp - 8]
 movzx rdi, al
 mov rax, 60
 syscall

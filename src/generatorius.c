@@ -160,10 +160,20 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 		KonvertuotiTipa(gautas_tipas, konv_tipas, true, isvesties_failas);
 		return konv_tipas;
 	}
+	
 	Kintamojo_tipas pirmo_reisk_tipas;
 	Kintamojo_tipas antro_reisk_tipas;
-	TokenuTipas antro_tok_tipas = reiskinys->antras_reisk->reiksme->tipas;
 	pirmo_reisk_tipas = Generuoti_reiskini(reiskinys->pirmas_reisk, isvesties_failas);
+	if((int)reiskinys->reiksme->reiksme == (char*)14 || (int)reiskinys->reiksme->reiksme == (char*)11){
+		const char* operacija = Operaciju_matrica[pirmo_reisk_tipas][(int)reiskinys->reiksme->reiksme];
+		if(*operacija == '\0'){
+			printf("Klaida: negalima operacija %d su tipu %d", pirmo_reisk_tipas, (int)reiskinys->reiksme->reiksme);
+			exit(-1);
+		}
+		fprintf(isvesties_failas, operacija);
+		return pirmo_reisk_tipas;
+	}
+	TokenuTipas antro_tok_tipas = reiskinys->antras_reisk->reiksme->tipas;
 	if(antro_tok_tipas != skaicius && antro_tok_tipas != tr_skaicius && antro_tok_tipas != dvigubas_sk && antro_tok_tipas != identifikatorius){
 		fprintf(isvesties_failas, "push rax\nmovq rax, xmm0\npush rax\n");
 		antro_reisk_tipas = Generuoti_reiskini(reiskinys->antras_reisk, isvesties_failas);
@@ -212,18 +222,21 @@ Kintamojo_tipas Generuoti_reiskini(Reiskinys* reiskinys, FILE* isvesties_failas)
 		printf("Klaida: negalima operacija %d su tipu %d", reiskinio_tipas, (int)reiskinys->reiksme->reiksme);
 		exit(-1);
 	}
+	if((int)reiskinys->reiksme->reiksme >= LYGU && (int)reiskinys->reiksme->reiksme <= NE){
+		reiskinio_tipas = baitas;
+	}
 	fprintf(isvesties_failas, operacija);
 	return reiskinio_tipas;
 }
 
 Kintamojo_tipas Isspresti_kint_nesut(Kintamojo_tipas pirmas, Kintamojo_tipas antras, FILE* isvesties_failas) {
 	if(pirmas == antras){return pirmas;}
-	if(pirmas > antras){KonvertuotiTipa(antras, pirmas, true, isvesties_failas); return pirmas;}
-	else {KonvertuotiTipa(pirmas, antras, false, isvesties_failas); return antras;}
+	if(pirmas > antras){KonvertuotiTipa(antras, pirmas, false, isvesties_failas); return pirmas;}
+	else {KonvertuotiTipa(pirmas, antras, true, isvesties_failas); return antras;}
 }
 
 void Generuoti_priskirima(Kintamasis* kintamasis, FILE* isvesties_failas){
-	//optimizuoti_reiskini(kintamasis->reiksme);
+	optimizuoti_reiskini(kintamasis->reiksme);
 	TokenuTipas tipas = kintamasis->reiksme->reiksme->tipas;
 	Kintamojo_tipas kint_tipas = kintamasis->tipas;
 	Kintamojo_tipas reisk_tipas;

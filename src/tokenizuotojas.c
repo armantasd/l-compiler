@@ -9,14 +9,28 @@
 
 const Raidinis_tok Raidiniai_tokenai[] = {
 	{';', {semi, NULL, 0}},
-	{'(', {at_skliaustas, PTR_I_RAIDE, 1}},
-	{')', {uzd_skliaustas, PTR_I_RAIDE, 1}},
-	{'+', {operatorius, PLIUS, 0}},
-	{'-', {operatorius, MINUS, 0}},
-	{'*', {operatorius, KART, 1}},
-	{'/', {operatorius, DALYB, 1}},
-	{'%', {operatorius, MOD, 1}},
-	{'=', {lygybe, NULL, 0}}
+	{'(', {at_skliaustas, PTR_I_RAIDE, AUKSTAS_PREC}},
+	{')', {uzd_skliaustas, PTR_I_RAIDE, AUKSTAS_PREC}},
+	{'+', {operatorius, PLIUS, ZEMAS_PREC}},
+	{'-', {operatorius, MINUS, ZEMAS_PREC}},
+	{'*', {operatorius, KART, AUKSTAS_PREC}},
+	{'/', {operatorius, DALYB, AUKSTAS_PREC}},
+	{'%', {operatorius, MOD, AUKSTAS_PREC}},
+	{'=', {lygybe, NULL, ZEMAS_PREC}},
+	{'>', {operatorius, DAUGIAU, AUKSCIAUS_PREC}},
+	{'<', {operatorius, MAZIAU, AUKSCIAUS_PREC}},
+	{'|', {operatorius, ARBA, AUKSTESN_PREC}},
+	{'&', {operatorius, IR, AUKSTESN_PREC}},
+	{'$', {operatorius, XOR, AUKSTESN_PREC}},
+	{'!', {operatorius, NE, AUKSTESN_PREC}},
+	{'~', {operatorius, NEGACIJA, AUKSTESN_PREC}}
+};
+
+const Raktazodis palyginimai[] = {
+	{"==", {operatorius, LYGU, AUKSCIAUS_PREC}},
+	{">=", {operatorius, DAUGIAU_ARBA_LYGU, AUKSCIAUS_PREC}},
+	{"<=", {operatorius, MAZIAU_ARBA_LYGU, AUKSCIAUS_PREC}},
+	{"!=", {operatorius, NELYGU, AUKSCIAUS_PREC}}
 };
 
 const Raktazodis raktazodziai[] = {
@@ -27,7 +41,9 @@ const Raktazodis raktazodziai[] = {
 	{"trsk", {trsk_tok, NULL, 4}},
 	{"dvigubas", {dvigubas_tok, NULL, 8}},
 	{"baitas", {baitas_tok, NULL, 6}},
-	{"zodis", {zodis_tok, NULL, 5}}
+	{"zodis", {zodis_tok, NULL, 5}},
+	{"raide", {baitas_tok, NULL, 5}},
+	{"boolas", {baitas_tok, NULL, 6}}
 };
 
 vektorius* Tokenai;
@@ -38,6 +54,21 @@ bool Tokenizuoti_raide(char* Raide) {
 			Tokenas tokenas = Raidiniai_tokenai[i].tokenas;
 			if(tokenas.reiksme == PTR_I_RAIDE){tokenas.reiksme = Raide;}
 			push_back(Tokenai, &tokenas);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool Tokenizuoti_palyg(char* zodis, int galas, int* indeksas) {
+	for(long unsigned int i = 0; i < sizeof(palyginimai) / sizeof(Raktazodis); i++)
+	{
+		Raktazodis raktas = palyginimai[i];
+		if(2 > galas){continue;}
+		if(strncmp(zodis, raktas.raktazodis, 2) == 0){
+			Tokenas tokenas = raktas.tokenas;
+			push_back(Tokenai, &tokenas);
+			*indeksas += 1;
 			return true;
 		}
 	}
@@ -94,7 +125,8 @@ void Tokenizuoti(char* tekstas, int dydis)
 {
 	for(int i = 0; i < dydis; i++)
 	{
-		if(!Tokenizuoti_raide(tekstas + i)
+		if(!Tokenizuoti_palyg(tekstas + i, dydis - i, &i)
+		&& !Tokenizuoti_raide(tekstas + i)
 		&& !Tokenizuoti_rakt(tekstas + i, dydis - i, &i)
 		&& !Tokenizuoti_skaiciu(tekstas + i, &i))
 		{
