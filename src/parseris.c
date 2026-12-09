@@ -4,21 +4,23 @@
 #include<stdbool.h>
 
 static int indeksas = 0;
+static int galas;
+static Tokenas* tokenai;
 
-Pabaiga* Parsinti_pab(Tokenas* tokenai, int galas);
-Kintamasis* Parsinti_kint_dek(Tokenas* tokenai, int galas, Kintamojo_tipas tipas);
-Tokenas* Gauti_tok(Tokenas* tokenai, int dydis);
-Tokenas* Pazvelgti_tok(Tokenas* tokenai, int dydis);
-Kintamasis* Parsinti_kint_prisk(Tokenas* tokenai, int galas);
-Kintamojo_tipas Parsinti_tipa(Tokenas* tokenai, int galas);
-Kintamojo_tipas Parsinti_tipa_reisk(Tokenas* tokenai, int galas);
+Pabaiga* Parsinti_pab();
+Kintamasis* Parsinti_kint_dek(Kintamojo_tipas tipas);
+Tokenas* Gauti_tok();
+Tokenas* Pazvelgti_tok(int skaicius);
+Kintamasis* Parsinti_kint_prisk();
+Kintamojo_tipas Parsinti_tipa(int indeksas);
+Kintamojo_tipas Parsinti_tipa_reisk();
 
-Reiskinys* Parsinti_reiskini(Tokenas* tokenai, int dydis, int praeitas_op)
+Reiskinys* Parsinti_reiskini(int praeitas_op)
 {
 	Reiskinys* reiskinys;
 	Reiskinys* pirmas_reisk;
 	Reiskinys* antras_reisk;
-	Tokenas* pirmas_tok = Gauti_tok(tokenai, dydis);
+	Tokenas* pirmas_tok = Gauti_tok();
 	if(pirmas_tok == NULL){printf("Klaida: buvo tikimasi reiškinio\n"); exit(-1);};
 	switch(pirmas_tok->tipas)
 	{
@@ -30,9 +32,9 @@ Reiskinys* Parsinti_reiskini(Tokenas* tokenai, int dydis, int praeitas_op)
 			pirmas_reisk->reiksme = pirmas_tok;
 			break;
 		case at_skliaustas:
-			Kintamojo_tipas tipas = Parsinti_tipa_reisk(tokenai, dydis);
+			Kintamojo_tipas tipas = Parsinti_tipa_reisk();
 			if(tipas != -1){
-				if(Gauti_tok(tokenai, dydis)->tipas != uzd_skliaustas){printf("Klaida: buvo tikimasi ')'\n"); exit(-1);};
+				if(Gauti_tok()->tipas != uzd_skliaustas){printf("Klaida: buvo tikimasi ')'\n"); exit(-1);};
 				pirmas_reisk = malloc(sizeof(Reiskinys));
 				Tokenas* tipo_keit = malloc(sizeof(Tokenas));
 				tipo_keit->tipas = at_skliaustas;
@@ -40,20 +42,20 @@ Reiskinys* Parsinti_reiskini(Tokenas* tokenai, int dydis, int praeitas_op)
 				tipo_keit->reiksmes_dydis = tipas;
 				pirmas_reisk->reiksme = tipo_keit;
 				pirmas_reisk->antras_reisk = NULL;
-				Reiskinys* reisk = Parsinti_reiskini(tokenai, dydis, AUKSTAS_PREC);
+				Reiskinys* reisk = Parsinti_reiskini(AUKSTAS_PREC);
 				pirmas_reisk->pirmas_reisk = reisk;
 				break;
 			}
-			pirmas_reisk = Parsinti_reiskini(tokenai, dydis, -1);
-			Tokenas* uzd_tok = Gauti_tok(tokenai, dydis);
+			pirmas_reisk = Parsinti_reiskini(-1);
+			Tokenas* uzd_tok = Gauti_tok();
 			if(uzd_tok == NULL || uzd_tok->tipas != uzd_skliaustas){printf("Klaida: buvo tiketasi ')'\n"); exit(-1);};
-			if(Pazvelgti_tok(tokenai, dydis)->tipas == semi){return pirmas_reisk;};
+			if(Pazvelgti_tok(1)->tipas == semi){return pirmas_reisk;};
 			break;
 		case operatorius:
 			if(pirmas_tok->reiksme == (char*)15 || pirmas_tok->reiksme == (char*)11){
 				pirmas_reisk = malloc(sizeof(Reiskinys));
 				pirmas_reisk->reiksme = pirmas_tok;
-				pirmas_reisk->pirmas_reisk = Parsinti_reiskini(tokenai, dydis, AUKSCIAUS_PREC);
+				pirmas_reisk->pirmas_reisk = Parsinti_reiskini(AUKSCIAUS_PREC);
 				pirmas_reisk->antras_reisk = NULL;
 				break;
 			}
@@ -71,7 +73,7 @@ Reiskinys* Parsinti_reiskini(Tokenas* tokenai, int dydis, int praeitas_op)
 			Reiskinys* pirmesnis_reiskinys = malloc(sizeof(Reiskinys));
 			pirmas_reisk->pirmas_reisk = pirmesnis_reiskinys;
 			pirmas_reisk->pirmas_reisk->reiksme = minus_vienas;
-			Reiskinys* antras_reisk = Parsinti_reiskini(tokenai, dydis, AUKSTAS_PREC);
+			Reiskinys* antras_reisk = Parsinti_reiskini(AUKSTAS_PREC);
 			pirmas_reisk->antras_reisk = antras_reisk;
 			break;
 		default:
@@ -80,15 +82,15 @@ Reiskinys* Parsinti_reiskini(Tokenas* tokenai, int dydis, int praeitas_op)
 	}
 	while (true)
 	{
-		if((Pazvelgti_tok(tokenai, dydis) == NULL) || (Pazvelgti_tok(tokenai, dydis)->tipas == uzd_skliaustas) || (Pazvelgti_tok(tokenai, dydis)->tipas == semi)){return pirmas_reisk;}
-		else if(Pazvelgti_tok(tokenai, dydis)->tipas != operatorius){printf("Klaida: buvo tikimasi operatoriaus, kito tokeno tipas yra %d\n", Pazvelgti_tok(tokenai, dydis)->tipas); exit(-1);}
-		Tokenas* Operatorius = Pazvelgti_tok(tokenai, dydis);
+		if((Pazvelgti_tok(1) == NULL) || (Pazvelgti_tok(1)->tipas == uzd_skliaustas) || (Pazvelgti_tok(1)->tipas == semi)){return pirmas_reisk;}
+		else if(Pazvelgti_tok(1)->tipas != operatorius){printf("Klaida: buvo tikimasi operatoriaus, kito tokeno tipas yra %d\n", Pazvelgti_tok(1)->tipas); exit(-1);}
+		Tokenas* Operatorius = Pazvelgti_tok(1);
 		if(praeitas_op >= Operatorius->reiksmes_dydis)
 		{
 			return pirmas_reisk;
 		}
 		indeksas++;
-		antras_reisk = Parsinti_reiskini(tokenai, dydis, Operatorius->reiksmes_dydis);
+		antras_reisk = Parsinti_reiskini(Operatorius->reiksmes_dydis);
 		reiskinys = malloc(sizeof(Reiskinys));
 		reiskinys->reiksme = Operatorius;
 		reiskinys->pirmas_reisk = pirmas_reisk;
@@ -97,9 +99,9 @@ Reiskinys* Parsinti_reiskini(Tokenas* tokenai, int dydis, int praeitas_op)
 	}
 }
 
-Kintamojo_tipas Parsinti_tipa(Tokenas* tokenai, int galas){
-	if(galas == 0){return -1;}
-	switch(tokenai->tipas){
+Kintamojo_tipas Parsinti_tipa(int indeksas){
+	if(Pazvelgti_tok(indeksas) == NULL){return -1;}
+	switch(Pazvelgti_tok(indeksas)->tipas){
 		case svsk: return Svsk;
 		case ilgas_tok: return ilgas;
 		case trsk_tok: return trsk;
@@ -107,7 +109,7 @@ Kintamojo_tipas Parsinti_tipa(Tokenas* tokenai, int galas){
 		case baitas_tok: return baitas;
 		case zodis_tok: return zodis;
 		case bezenklis_tok: {
-			Kintamojo_tipas antrinis = Parsinti_tipa(tokenai + 1, galas - 1);
+			Kintamojo_tipas antrinis = Parsinti_tipa(indeksas + 1);
 			if(antrinis == -1 || antrinis == trsk || antrinis == dvigubas){printf("Klaida: buvo tikimasi sveiko skaičiaus arba ilgo po raktažodžio \"beženklis\"\n"); exit(-1);}
 			return antrinis + 1;
 		}
@@ -115,9 +117,9 @@ Kintamojo_tipas Parsinti_tipa(Tokenas* tokenai, int galas){
 	}
 }
 
-Kintamojo_tipas Parsinti_tipa_reisk(Tokenas* tokenai, int galas){
-	if(galas == 0){return -1;}
-	Tokenas* tokenas = Gauti_tok(tokenai, galas);
+Kintamojo_tipas Parsinti_tipa_reisk(){
+	if(Pazvelgti_tok(1) == NULL){return -1;}
+	Tokenas* tokenas = Gauti_tok();
 	switch(tokenas->tipas){
 		case svsk: return Svsk;
 		case ilgas_tok: return ilgas;
@@ -126,7 +128,7 @@ Kintamojo_tipas Parsinti_tipa_reisk(Tokenas* tokenai, int galas){
 		case baitas_tok: return baitas;
 		case zodis_tok: return zodis;
 		case bezenklis_tok: {
-			Kintamojo_tipas antrinis = Parsinti_tipa_reisk(tokenai + 1, galas - 1);
+			Kintamojo_tipas antrinis = Parsinti_tipa_reisk();
 			if(antrinis == -1 || antrinis == trsk || antrinis == dvigubas){printf("Klaida: buvo tikimasi sveiko skaičiaus arba ilgo po raktažodžio \"beženklis\"\n"); exit(-1);}
 			return antrinis + 1;
 		}
@@ -134,98 +136,90 @@ Kintamojo_tipas Parsinti_tipa_reisk(Tokenas* tokenai, int galas){
 	}
 }
 
-vektorius* Parsinti(vektorius* Tokenai)
-{
+vektorius* Parsinti(vektorius* Tokenai){
 	vektorius* teiginiai = Vektorius(sizeof(Teiginys));
-	Tokenas* tokenai = Tokenai->reiksmes;
-	for(int i = 0; i < Tokenai->elementu_sk; i++)
-	{
-		int j = 0;
-		for(; j < Tokenai->elementu_sk - i; j++)
-		{
-			if(tokenai[i + j].tipas == semi)
-			{
-				break;
-			}
-		}
+	tokenai = Tokenai->reiksmes;
+	galas = Tokenai->elementu_sk;
+	while(indeksas < galas){
 		Teiginys teiginys;
-		switch(tokenai[i].tipas){
+		Tokenas* pirmas_tokenas = Pazvelgti_tok(1);
+		if(pirmas_tokenas == NULL){return teiginiai;}
+		switch(pirmas_tokenas->tipas){
 			case grizimas:
 				teiginys.tipas = pabaiga;
-				teiginys.reiksme = Parsinti_pab(tokenai + i, j);
+				Gauti_tok();
+				teiginys.reiksme = Parsinti_pab();
 				break;
 			case identifikatorius:
-				if(tokenai[i + 1].tipas == lygybe){
-					teiginys.tipas = kintamojo_prisk;
-					teiginys.reiksme = Parsinti_kint_prisk(tokenai + i, j);
-				}
+				teiginys.tipas = kintamojo_prisk;
+				teiginys.reiksme = Parsinti_kint_prisk();
+				indeksas++;
 				break;
+			case semi:
+				indeksas++;
+				continue;
 			default:
-				Kintamojo_tipas tipas = Parsinti_tipa(tokenai + i, j);
+				Kintamojo_tipas tipas = Parsinti_tipa(1);
 				if(tipas != -1){
 					teiginys.tipas = kintamojo_dek;
-					teiginys.reiksme = Parsinti_kint_dek(tokenai + i, j - 1, tipas);
+					teiginys.reiksme = Parsinti_kint_dek(tipas);
+					indeksas++;
 					break;
 				}
-				printf("Klaida: buvo tikimasi teiginio\n");
+				printf("Klaida: buvo tikimasi teiginio, tipas yra: %d\n", pirmas_tokenas->tipas);
 				exit(-1);
 				break;
 		}
-		i += j;
 		push_back(teiginiai, &teiginys);
 	}
 	return teiginiai;
 }
 
-Pabaiga* Parsinti_pab(Tokenas* tokenai, int galas)
-{
+Pabaiga* Parsinti_pab(){
 	Pabaiga* pabaiga = malloc(sizeof(Pabaiga));
-	indeksas = 0;
-	pabaiga->reiskinys = Parsinti_reiskini(tokenai + 1, galas, -1);
+	pabaiga->reiskinys = Parsinti_reiskini(-1);
 	return pabaiga;
 }
 
-Kintamasis* Parsinti_kint_dek(Tokenas* tokenai, int galas, Kintamojo_tipas tipas){
-	if(tokenai[0].tipas == bezenklis_tok){tokenai++;}
-	if(tokenai[1].tipas != identifikatorius){
-		printf("Klaida: buvo tikimasi identifikatoriaus\n");
-		exit(-1);
-	}
+Kintamasis* Parsinti_kint_dek(Kintamojo_tipas tipas){
+	if(Pazvelgti_tok(1)->tipas == bezenklis_tok){indeksas++;}
+	indeksas++;
+	Tokenas* identas = Gauti_tok();
+	if(identas->tipas != identifikatorius){printf("Klaida: buvo tikimasi identifikatoriaus\n"); exit(-1);}
 	Kintamasis* kintamasis = malloc(sizeof(Kintamasis));
-	kintamasis->identas = tokenai + 1;
+	kintamasis->identas = identas;
 	kintamasis->tipas = tipas;
-	if(tokenai[2].tipas == semi){
-		kintamasis->reiksme = NULL;
-	}
-	else if(tokenai[2].tipas == lygybe)
-	{
-		indeksas = 0;
-		kintamasis->reiksme = Parsinti_reiskini(tokenai + 3, galas, -1);
+	if(Pazvelgti_tok(1) == NULL){printf("Klaida: buvo tikimasi ';'\n"); exit(-1);}
+	if(Pazvelgti_tok(1)->tipas == semi){kintamasis->reiksme = NULL;}
+	else{
+		if(Gauti_tok()->tipas != lygybe){printf("Klaida: buvo tikimasi lygybės\n"); exit(-1);}
+		kintamasis->reiksme = Parsinti_reiskini(-1);
 	}
 	return kintamasis;
 }
 
-Kintamasis* Parsinti_kint_prisk(Tokenas* tokenai, int galas){
+Kintamasis* Parsinti_kint_prisk(){
 	Kintamasis* kintamasis = malloc(sizeof(Kintamasis));
-	kintamasis->identas = tokenai;
-	if(tokenai[2].tipas == semi){printf("Klaida: buvo tikimasi reiškino\n"); exit(-1);}
-	indeksas = 0;
-	kintamasis->reiksme = Parsinti_reiskini(tokenai + 2, galas, -1);
+	kintamasis->identas = Gauti_tok();
+	if(Pazvelgti_tok(1) == NULL){printf("Klaida: buvo tikimasi lygybės arba kabliataškio\n"); exit(-1);}
+	if(Gauti_tok()->tipas == lygybe){
+		kintamasis->reiksme = Parsinti_reiskini(-1);
+	}
 	return kintamasis;
 }
 
-Tokenas* Gauti_tok(Tokenas* tokenai, int dydis)
+Tokenas* Gauti_tok()
 {
-	if(indeksas >= dydis){
+	if(indeksas >= galas){
 		return NULL;
 	}
 	indeksas++;
 	return tokenai + indeksas - 1;
 }
-Tokenas* Pazvelgti_tok(Tokenas* tokenai, int dydis)
+Tokenas* Pazvelgti_tok(int skaicius)
 {
-	if(indeksas >= dydis){
+	if(indeksas + skaicius > galas){
 		return NULL;
 	}
-	return tokenai + indeksas;
+	return tokenai + indeksas + skaicius - 1;
 }

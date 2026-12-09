@@ -16,14 +16,16 @@ const Raidinis_tok Raidiniai_tokenai[] = {
 	{'*', {operatorius, KART, AUKSTAS_PREC}},
 	{'/', {operatorius, DALYB, AUKSTAS_PREC}},
 	{'%', {operatorius, MOD, AUKSTAS_PREC}},
-	{'=', {lygybe, NULL, ZEMAS_PREC}},
+	{'=', {lygybe, NULL, 0}},
 	{'>', {operatorius, DAUGIAU, AUKSCIAUS_PREC}},
 	{'<', {operatorius, MAZIAU, AUKSCIAUS_PREC}},
 	{'|', {operatorius, ARBA, AUKSTESN_PREC}},
 	{'&', {operatorius, IR, AUKSTESN_PREC}},
 	{'$', {operatorius, XOR, AUKSTESN_PREC}},
 	{'!', {operatorius, NE, AUKSTESN_PREC}},
-	{'~', {operatorius, NEGACIJA, AUKSTESN_PREC}}
+	{'~', {operatorius, NEGACIJA, AUKSTESN_PREC}},
+	{'{', {at_ving_skliaust, NULL, 0}},
+	{'}', {uzd_ving_skliaust, NULL, 0}}
 };
 
 const Raktazodis palyginimai[] = {
