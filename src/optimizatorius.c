@@ -128,13 +128,12 @@ void optimizuoti_reiskini(Reiskinys* reiskinys)
 		reiskinys->reiksme = naujas_tok;
 	}
 }
-int gauti_stacko_alloc_dydi(vektorius* teiginiai)
-{
-	Teiginys* teig = teiginiai->reiksmes;
+int gauti_stacko_alloc_dydi(Teiginys* teig, int galas){
 	int dydis = 0;
-	for(int i = 0; i < teiginiai->elementu_sk; i++)
+	int skopai = 0;
+	for(int i = 0; i < galas; i++)
 	{
-		if(teig[i].tipas == kintamojo_dek)
+		if(teig[i].tipas == kintamojo_dek && skopai == 0)
 		{
 			Kintamasis* kint = teig[i].reiksme;
 			switch(kint->tipas)
@@ -145,6 +144,8 @@ int gauti_stacko_alloc_dydi(vektorius* teiginiai)
 				case ilgas: case bilgas: case dvigubas: dydis += 8; break;
 			}
 		}
+		else if(teig[i].tipas == at_skopas){skopai++;}
+		else if(teig[i].tipas == uzd_skopas){skopai--; if(skopai < 0){return dydis;}}
 	}
 	return dydis;
 }

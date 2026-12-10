@@ -39,13 +39,27 @@ typedef struct {
 typedef enum {
 	pabaiga,
 	kintamojo_dek,
-	kintamojo_prisk
+	kintamojo_prisk,
+	at_skopas,
+	uzd_skopas,
+	jei_teig,
+	kitaip_jei_teig,
+	kitaip_teig,
+	daryk_teig,
+	kol_dar_teig,
+	kol_teig
 } Teiginio_tipas;
 
 typedef struct {
 	Teiginio_tipas tipas;
 	void* reiksme;
 } Teiginys;
+
+typedef struct {
+	Teiginys* pirmas_teig;
+	Reiskinys* salyga;
+	Teiginys* antras_teig;
+} kol_ciklas;
 
 vektorius* Parsinti(vektorius* Tokenai);
 

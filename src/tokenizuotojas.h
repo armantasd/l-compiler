@@ -48,7 +48,13 @@ typedef enum {
 	baitas_tok,
 	zodis_tok,
 	at_ving_skliaust,
-	uzd_ving_skliaust
+	uzd_ving_skliaust,
+	jei_tok,
+	kitaip_jei_tok,
+	kitaip_tok,
+	kol_dar_tok,
+	daryk_tok,
+	kol_tok
 } TokenuTipas;
 
 struct Tokenas {
