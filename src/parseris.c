@@ -231,6 +231,7 @@ kol_ciklas* Parsinti_kol(){
 		*(ciklo_strukt->pirmas_teig) = Parsinti_teigini(pirmas_tok);
 	} else {ciklo_strukt->pirmas_teig = NULL; Gauti_tok();}
 	ciklo_strukt->salyga = Parsinti_reiskini(-1);
+	if(Gauti_tok()->tipas != semi){printf("Klaida: buvo tikimasi kabliataškio skiriančio sąlygą nuo teiginio\n"); exit(-1);}
 	Tokenas* antras_tok = Pazvelgti_tok(1);
 	if(antras_tok == NULL){printf("Klaida: buvo tikimasi antro teiginio po salygos 'kol' konstrukcijoje\n"); exit(-1);}
 	if(antras_tok->tipas != semi){

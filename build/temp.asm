@@ -2,5 +2,7 @@ section .text
 global _start
 _start: 
 mov rbp, rsp
-sub rsp, 4
-mov DWORD[rbp - 3], 1
+mov rax, 1
+movzx rdi, al
+mov rax, 60
+syscall
