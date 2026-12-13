@@ -7,6 +7,12 @@
 
 int main(int argc, char* argv[])
 {
+	if(argc != 3){
+		printf("L COMPILIATORIUS (prototipinė versija)\n");
+		printf("Naudojimas: l <ivesties failas> <isvesties failas>\n");
+		printf("Autorius: TheStackPointer (Armantas)\n");
+		return 0;
+	}
 	char* failo_loc = argv[1];
 	char* isvesties_failo_loc = argv[2];
 	FILE* fd = fopen(failo_loc, "r");

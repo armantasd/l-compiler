@@ -9,30 +9,30 @@
 
 const Raidinis_tok Raidiniai_tokenai[] = {
 	{';', {semi, NULL, 0}},
-	{'(', {at_skliaustas, PTR_I_RAIDE, AUKSTAS_PREC}},
-	{')', {uzd_skliaustas, PTR_I_RAIDE, AUKSTAS_PREC}},
-	{'+', {operatorius, PLIUS, ZEMAS_PREC}},
-	{'-', {operatorius, MINUS, ZEMAS_PREC}},
-	{'*', {operatorius, KART, AUKSTAS_PREC}},
-	{'/', {operatorius, DALYB, AUKSTAS_PREC}},
-	{'%', {operatorius, MOD, AUKSTAS_PREC}},
+	{'(', {at_skliaustas, PTR_I_RAIDE, AUKSCIAUS_PREC}},
+	{')', {uzd_skliaustas, PTR_I_RAIDE, AUKSCIAUS_PREC}},
+	{'+', {operatorius, PLIUS, AUKSTESN_PREC}},
+	{'-', {operatorius, MINUS, AUKSTESN_PREC}},
+	{'*', {operatorius, KART, AUKSCIAUS_PREC}},
+	{'/', {operatorius, DALYB, AUKSCIAUS_PREC}},
+	{'%', {operatorius, MOD, AUKSCIAUS_PREC}},
 	{'=', {lygybe, NULL, 0}},
-	{'>', {operatorius, DAUGIAU, AUKSCIAUS_PREC}},
-	{'<', {operatorius, MAZIAU, AUKSCIAUS_PREC}},
-	{'|', {operatorius, ARBA, AUKSTESN_PREC}},
-	{'&', {operatorius, IR, AUKSTESN_PREC}},
-	{'$', {operatorius, XOR, AUKSTESN_PREC}},
-	{'!', {operatorius, NE, AUKSTESN_PREC}},
-	{'~', {operatorius, NEGACIJA, AUKSTESN_PREC}},
+	{'>', {operatorius, DAUGIAU, AUKSTAS_PREC}},
+	{'<', {operatorius, MAZIAU, AUKSTAS_PREC}},
+	{'|', {operatorius, ARBA, ZEMAS_PREC}},
+	{'&', {operatorius, IR, ZEMAS_PREC}},
+	{'$', {operatorius, XOR, ZEMAS_PREC}},
+	{'!', {operatorius, NE, ZEMAS_PREC}},
+	{'~', {operatorius, NEGACIJA, ZEMAS_PREC}},
 	{'{', {at_ving_skliaust, NULL, 0}},
 	{'}', {uzd_ving_skliaust, NULL, 0}}
 };
 
 const Raktazodis palyginimai[] = {
-	{"==", {operatorius, LYGU, AUKSCIAUS_PREC}},
-	{">=", {operatorius, DAUGIAU_ARBA_LYGU, AUKSCIAUS_PREC}},
-	{"<=", {operatorius, MAZIAU_ARBA_LYGU, AUKSCIAUS_PREC}},
-	{"!=", {operatorius, NELYGU, AUKSCIAUS_PREC}}
+	{"==", {operatorius, LYGU, AUKSTAS_PREC}},
+	{">=", {operatorius, DAUGIAU_ARBA_LYGU, AUKSTAS_PREC}},
+	{"<=", {operatorius, MAZIAU_ARBA_LYGU, AUKSTAS_PREC}},
+	{"!=", {operatorius, NELYGU, AUKSTAS_PREC}}
 };
 
 const Raktazodis raktazodziai[] = {
