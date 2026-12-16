@@ -19,12 +19,15 @@ void Generuoti_jei_teig(Teiginys* teig, int dydis, FILE* isvesties_failas, int p
 int indeksas = 0;
 static int stackas = 0;
 static vektorius* kintamieji;
+vektorius* ciklo_zymes;
+vektorius* kitas_zymes;
 int jei_zymes = 0;
 int kol_zymes = 0;
 
-void Generuoti(vektorius* teiginiai, FILE* isvesties_failas)
-{
+void Generuoti(vektorius* teiginiai, FILE* isvesties_failas){
 	kintamieji = Vektorius(sizeof(Kintamasis*));
+	ciklo_zymes = Vektorius(sizeof(int));
+	kitas_zymes = Vektorius(sizeof(int));
 	rezervuoti(kintamieji, 100);
 	//printf("------------- GENERATORIAUS ŽINUTĖS--------------\n");
 	fprintf(isvesties_failas, "section .text\n");
@@ -49,18 +52,20 @@ void Generuoti_Teiginius(Teiginys* teig, int dydis, FILE* isvesties_failas, int*
 			case kintamojo_prisk: Generuoti_kint_prisk(teig + indeksas, isvesties_failas); break;
 			case at_skopas: Generuoti_Skopa(teig, dydis, isvesties_failas, skopai); break;
 			case jei_teig: Generuoti_jei_teig(teig, dydis, isvesties_failas, -1); break;
-			case kol_dar_teig: Generuoti_kol_dar_teig(teig, dydis, isvesties_failas, -1); break;
+			case kol_dar_teig: Generuoti_kol_dar_teig(teig, dydis, isvesties_failas, -1, -1); break;
 			case daryk_teig: Generuoti_daryk_teig(teig, dydis, isvesties_failas); break;
 			case kol_teig: Generuoti_kol_teig(teig, dydis, isvesties_failas); break;
 			case kitaip_jei_teig:
 			case kitaip_teig: printf("Klaida: nesitikima 'kitaip' arba 'kitaip jei', be pagrindinio 'jei'\n"); exit(-1);
+			case istrukti_teig: Generuoti_istrukt_teig(isvesties_failas); break;
+			case kitas_teig: Generuoti_kitas_teig(isvesties_failas); break;
 			case uzd_skopas: {*skopai -= 1;
 			if(*skopai < 0){printf("Klaida: nebuvo tikimasi papildomo '}'\n"); exit(-1);}
 			return;}
 		}
 	}
 }
-//Galime su juo generuoti tik vienini teigini, t.y. teigini nepriklausoma nuo kitu.
+//Galime su juo generuoti tik vienini teigini, t.y. teiginiai nepriklausoma nuo kitu.
 void Generuoti_Teigini(Teiginys* teiginys, FILE* isvesties_failas){
 	switch(teiginys->tipas){
 		case pabaiga: Generuoti_pabaiga(teiginys, isvesties_failas); break;
@@ -72,14 +77,26 @@ void Generuoti_Teigini(Teiginys* teiginys, FILE* isvesties_failas){
 	}
 }
 
+void Generuoti_kitas_teig(FILE* isvesties_failas){
+	int* reiksmes = kitas_zymes->reiksmes;
+	int ciklo_zyme = reiksmes[kitas_zymes->elementu_sk - 1];
+	fprintf(isvesties_failas, "jmp .kol%d\n", ciklo_zyme);
+}
+
+void Generuoti_istrukt_teig(FILE* isvesties_failas){
+	int* reiksmes = ciklo_zymes->reiksmes;
+	int ciklo_zyme = reiksmes[ciklo_zymes->elementu_sk - 1];
+	fprintf(isvesties_failas, "jmp .kol%d\n", ciklo_zyme);
+}
+
 void Generuoti_kol_teig(Teiginys* teig, int dydis, FILE* isvesties_failas){
 	Teiginys* teiginys = teig + indeksas;
 	kol_ciklas* ciklo_strukt = teiginys->reiksme;
 	int stako_dydis = gauti_stacko_alloc_dydi(teig + indeksas + 1, dydis - indeksas - 1);
 	int kintamuju_skaicius = kintamieji->elementu_sk;
-	if(ciklo_strukt->pirmas_teig != NULL){Generuoti_Teigini(ciklo_strukt->pirmas_teig, isvesties_failas);}
-	stako_dydis = gauti_stacko_alloc_dydi(ciklo_strukt->pirmas_teig, 1);
+	if(ciklo_strukt->pirmas_teig != NULL){stako_dydis += gauti_stacko_alloc_dydi(ciklo_strukt->pirmas_teig, 1);}
 	if(stako_dydis != 0){fprintf(isvesties_failas, "sub rsp, %d\n", stako_dydis);}
+	if(ciklo_strukt->pirmas_teig != NULL){Generuoti_Teigini(ciklo_strukt->pirmas_teig, isvesties_failas);}
 	fprintf(isvesties_failas, ".kol%d: \n", kol_zymes);
 	int ciklo_zyme = kol_zymes;
 	kol_zymes++;
@@ -87,14 +104,21 @@ void Generuoti_kol_teig(Teiginys* teig, int dydis, FILE* isvesties_failas){
 	if(tipas != baitas){KonvertuotiTipa(tipas, baitas, true, isvesties_failas);}
 	fprintf(isvesties_failas, "cmp al, 0\nje .kol%d\n", kol_zymes);
 	int pabaigos_zyme = kol_zymes;
+	push_back(ciklo_zymes, &pabaigos_zyme);
+	kol_zymes++;
+	int kitas_zyme = kol_zymes;
+	push_back(kitas_zymes, &kitas_zyme);
 	kol_zymes++;
 	if((teiginys + 1)->tipas != at_skopas){printf("Klaida: buvo tikimasi skopo po 'kol dar'\n"); exit(-1);}
 	int skopai = 1;
 	indeksas += 2;
 	Generuoti_Teiginius(teig, dydis, isvesties_failas, &skopai);
+	fprintf(isvesties_failas, ".kol%d:\n", kitas_zyme);
 	if(ciklo_strukt->antras_teig != NULL){Generuoti_Teigini(ciklo_strukt->antras_teig, isvesties_failas);}
 	fprintf(isvesties_failas, "jmp .kol%d\n", ciklo_zyme);
 	fprintf(isvesties_failas, ".kol%d: \n", pabaigos_zyme);
+	pop(ciklo_zymes, NULL);
+	pop(kitas_zymes, NULL);
 	if(stako_dydis != 0){kintamieji->elementu_sk = kintamuju_skaicius; fprintf(isvesties_failas, "add rsp, %d\n", stako_dydis);}
 }
 
@@ -105,19 +129,23 @@ void Generuoti_daryk_teig(Teiginys* teig, int dydis, FILE* isvesties_failas){
 	fprintf(isvesties_failas, ".kol%d: \n", kol_zymes);
 	int ciklo_zyme = kol_zymes;
 	kol_zymes++;
+	int pabaigos_zyme = kol_zymes;
+	kol_zymes++;
+	push_back(ciklo_zymes, &pabaigos_zyme);
+	push_back(kitas_zymes, &ciklo_zyme);
 	Teiginys* teiginys = teig + indeksas;
 	if((teiginys + 1)->tipas != at_skopas){printf("Klaida: buvo tikimasi skopo po 'kitaip'\n"); exit(-1);}
 	int skopai = 1;
 	indeksas += 2;
 	Generuoti_Teiginius(teig, dydis, isvesties_failas, &skopai);
 	teiginys = teig + indeksas;
-	if((teiginys + 1)->tipas != kol_dar_teig){printf("Klaida: buvo tikimasi 'kol' arba 'kol dar' po daryk {}\n"); exit(-1);}
+	if((teiginys + 1)->tipas != kol_dar_teig){printf("Klaida: buvo tikimasi 'kol dar' po daryk {}\n"); exit(-1);}
 	indeksas++;
-	Generuoti_kol_dar_teig(teig, dydis, isvesties_failas, ciklo_zyme);
+	Generuoti_kol_dar_teig(teig, dydis, isvesties_failas, ciklo_zyme, pabaigos_zyme);
 	if(stako_dydis != 0){kintamieji->elementu_sk = kintamuju_skaicius; fprintf(isvesties_failas, "add rsp, %d\n", stako_dydis);}
 }
 
-void Generuoti_kol_dar_teig(Teiginys* teig, int dydis, FILE* isvesties_failas, int ciklo_zyme){
+void Generuoti_kol_dar_teig(Teiginys* teig, int dydis, FILE* isvesties_failas, int ciklo_zyme, int pabaigos_zyme){
 	bool ar_daryk = true;
 	int stako_dydis;
 	int kintamuju_skaicius;
@@ -132,15 +160,20 @@ void Generuoti_kol_dar_teig(Teiginys* teig, int dydis, FILE* isvesties_failas, i
 	Teiginys* teiginys = teig + indeksas;
 	Kintamojo_tipas tipas = Generuoti_reiskini(teiginys->reiksme, isvesties_failas);
 	if(tipas != baitas){KonvertuotiTipa(tipas, baitas, true, isvesties_failas);}
-	fprintf(isvesties_failas, "cmp al, 0\nje .kol%d\n", kol_zymes);
-	int pabaigos_zyme = kol_zymes;
+	if(!ar_daryk){
+	pabaigos_zyme = kol_zymes;
+	fprintf(isvesties_failas, "cmp al, 0\nje .kol%d\n", pabaigos_zyme);
 	kol_zymes++;
-	if(!ar_daryk){if((teiginys + 1)->tipas != at_skopas){printf("Klaida: buvo tikimasi skopo po 'kol dar'\n"); exit(-1);}
+	push_back(ciklo_zymes, &pabaigos_zyme);
+	push_back(kitas_zymes, &ciklo_zyme);
+	if((teiginys + 1)->tipas != at_skopas){printf("Klaida: buvo tikimasi skopo po 'kol dar'\n"); exit(-1);}
 	int skopai = 1;
 	indeksas += 2;
 	Generuoti_Teiginius(teig, dydis, isvesties_failas, &skopai);}
 	fprintf(isvesties_failas, "jmp .kol%d\n", ciklo_zyme);
 	fprintf(isvesties_failas, ".kol%d: \n", pabaigos_zyme);
+	pop(ciklo_zymes, NULL);
+	pop(kitas_zymes, NULL);
 	if(!ar_daryk && stako_dydis != 0){kintamieji->elementu_sk = kintamuju_skaicius; fprintf(isvesties_failas, "add rsp, %d\n", kintamuju_skaicius);}
 }
 

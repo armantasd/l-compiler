@@ -54,7 +54,9 @@ typedef enum {
 	kitaip_tok,
 	kol_dar_tok,
 	daryk_tok,
-	kol_tok
+	kol_tok,
+	kitas_tok,
+	istrukti_tok
 } TokenuTipas;
 
 struct Tokenas {

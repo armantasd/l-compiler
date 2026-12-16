@@ -47,7 +47,9 @@ typedef enum {
 	kitaip_teig,
 	daryk_teig,
 	kol_dar_teig,
-	kol_teig
+	kol_teig,
+	kitas_teig,
+	istrukti_teig
 } Teiginio_tipas;
 
 typedef struct {

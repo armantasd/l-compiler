@@ -51,7 +51,9 @@ const Raktazodis raktazodziai[] = {
 	{"kitaip", {kitaip_tok, NULL, 6}},
 	{"kol dar", {kol_dar_tok, NULL, 7}},
 	{"daryk", {daryk_tok, NULL, 5}},
-	{"kol", {kol_tok, NULL, 3}}
+	{"kol", {kol_tok, NULL, 3}},
+	{"kitas", {kitas_tok, NULL, 5}},
+	{"istrukti", {istrukti_tok, NULL, 8}}
 };
 
 vektorius* Tokenai;

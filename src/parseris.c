@@ -204,6 +204,16 @@ Teiginys Parsinti_teigini(Tokenas* pirmas_tok){
 			teiginys.tipas = kol_teig;
 			teiginys.reiksme = Parsinti_kol();
 			break;
+		case kitas_tok:
+			Gauti_tok();
+			teiginys.tipas = kitas_teig;
+			teiginys.reiksme = NULL;
+			break;
+		case istrukti_tok:
+			Gauti_tok();
+			teiginys.tipas = istrukti_teig;
+			teiginys.reiksme = NULL;
+			break;
 		case semi:
 			Gauti_tok();
 			return Parsinti_teigini(Pazvelgti_tok(1));

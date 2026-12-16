@@ -64,7 +64,7 @@ void rezervuoti(vektorius* vektorius, int dydis)
 void pop(vektorius* vektorius, void* kur_irasyti)
 {
 	vektorius->elemento_dydis -= 1;
-	if (kur_irasyti != 0)
+	if (kur_irasyti != NULL)
 	{
 		for(int i = 0; i < vektorius->elemento_dydis; i++)
 		{
